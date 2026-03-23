@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>华夏双绝 · 地理&盛景消消乐 | 地大物理实验教学中心</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a5f4b 0%, #0e3e2f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .game-container {
+            background: rgba(255, 248, 225, 0.95);
+            border-radius: 64px 64px 48px 48px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            padding: 20px 24px 32px;
+            max-width: 1400px;
+            width: 100%;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-mask {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+        .mask-content {
+            background: #f5e7d3;
+            padding: 30px 40px;
+            border-radius: 48px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .mask-content p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #b45f2b;
+            margin-bottom: 20px;
+        }
+        .mask-content button {
+            background: #5f8b6f;
+            color: white;
+            padding: 10px 28px;
+            font-size: 1rem;
+        }
+
+        .user-section {
+            background: #e6d7bd;
+            border-radius: 48px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: inset 0 1px 3px rgba(255,250,210,0.8), 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .user-info span {
+            font-weight: bold;
+            color: #4a3a28;
+        }
+        #usernameDisplay {
+            background: #fcf3e0;
+            padding: 6px 16px;
+            border-radius: 32px;
+            color: #bc6f2c;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .reg-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .reg-input input {
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: none;
+            background: #fff7e8;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+            width: 140px;
+        }
+        .reg-input button {
+            background: #5f8b6f;
+            padding: 6px 18px;
+            box-shadow: 0 3px 0 #2f523d;
+            font-size: 0.9rem;
+            color: white;
+        }
+        .user-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-selector select {
+            padding: 6px 12px;
+            border-radius: 32px;
+            border: none;
+            background: #fff7e8;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .score-summary {
+            background: #ccb280;
+            border-radius: 32px;
+            padding: 6px 18px;
+            font-weight: bold;
+            color: #2d2b1f;
+            font-size: 0.9rem;
+        }
+
+        /* 游戏模式切换 */
+        .mode-selector {
+            background: #dac29c;
+            border-radius: 48px;
+            padding: 8px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            box-shadow: inset 0 1px 2px rgba(255,250,210,0.8), 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .mode-btn {
+            background: #f5e7d3;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #6b4c2c;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .mode-btn.active {
+            background: #2c5a3b;
+            color: #f9e7c2;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .mode-btn:active {
+            transform: scale(0.96);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .level-badge {
+            background: #2c5a3b;
+            color: #f9e7c2;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            box-shadow: inset 0 -2px 0 #1a3a24, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .score-area {
+            background: #f5e7d3;
+            padding: 6px 20px;
+            border-radius: 32px;
+            font-weight: bold;
+            color: #b45f2b;
+            font-size: 1.2rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1), 0 2px 4px rgba(255,255,200,0.8);
+        }
+        .score-area span {
+            font-size: 1.6rem;
+            color: #d46b2c;
+            margin-left: 6px;
+        }
+
+        .message-area {
+            background: #e9d9c2;
+            border-radius: 36px;
+            padding: 6px 18px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2b5e3b;
+            text-align: center;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .grid {
+            display: grid;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0 18px;
+            background: #e2cfaa;
+            padding: 16px 12px;
+            border-radius: 48px;
+            box-shadow: inset 0 0 0 2px #fff3cc, 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .card {
+            aspect-ratio: 1 / 1;
+            min-width: 58px;
+            max-width: 70px;
+            width: 100%;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 4px;
+            cursor: pointer;
+            transition: 0.1s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+            word-break: break-word;
+            font-weight: bold;
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+        
+        .card.left-card {
+            background: linear-gradient(135deg, #6fbf73, #4cae4c);
+            color: #fff7e0;
+            border: 1.5px solid #ffefb0;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+        }
+        
+        .card.right-card {
+            background: linear-gradient(135deg, #f5b042, #e5942a);
+            color: #fff5e6;
+            border: 1.5px solid #fff0c0;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+        }
+        
+        .card.selected {
+            transform: scale(0.95);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+            filter: brightness(1.05);
+            border: 2px solid gold;
+        }
+        
+        .card.eliminated {
+            background: #9b8a66;
+            box-shadow: inset 0 0 0 1px #7d6848, 0 2px 4px rgba(0,0,0,0.1);
+            transform: translateY(2px);
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(circle at 30% 35%, rgba(80,60,30,0.3) 2%, transparent 2.5%);
+            background-size: 10px 10px;
+            border: none;
+        }
+        .card.eliminated::after {
+            content: "✓";
+            font-size: 1.3rem;
+            opacity: 0.8;
+            color: #3a6b2f;
+            font-weight: bold;
+        }
+        .card.eliminated span {
+            display: none;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #ffcd94;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 24px;
+            border-radius: 40px;
+            color: #4a2a12;
+            cursor: pointer;
+            transition: 0.08s linear;
+            box-shadow: 0 4px 0 #b97f48;
+            font-family: inherit;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b97f48;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .reset-btn { background: #9bc48b; color: #2d421f; box-shadow: 0 4px 0 #5f8146; }
+        .next-btn { background: #f0a56e; color: #442d18; }
+        .export-btn { background: #7c9eb3; color: #1e2f3a; box-shadow: 0 4px 0 #4e6b7c; }
+
+        .win-marker {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #b55a1c;
+        }
+        .footer-copyright {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #7a674b;
+            border-top: 1px dashed #cfbc97;
+            padding-top: 14px;
+        }
+        
+        @media (max-width: 850px) {
+            .card { min-width: 52px; font-size: 0.6rem; }
+            .grid { gap: 6px; padding: 12px 8px; }
+            button { padding: 6px 18px; font-size: 0.85rem; }
+            .mode-btn { padding: 6px 18px; font-size: 0.85rem; }
+        }
+        @media (max-width: 700px) {
+            .card { min-width: 45px; font-size: 0.55rem; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="fireworksCanvas"></canvas>
+<div class="game-container" id="gameContainer">
+    <div class="user-section">
+        <div class="user-info">
+            <span>👤 旅行家</span>
+            <span id="usernameDisplay">未注册</span>
+        </div>
+        <div class="reg-input" id="regPanel">
+            <input type="text" id="regName" placeholder="输入昵称注册" maxlength="20">
+            <button id="registerBtn">📝 注册</button>
+        </div>
+        <div class="user-selector" id="userSelector" style="display: none;">
+            <span>切换用户:</span>
+            <select id="userSelect"></select>
+        </div>
+        <div class="score-summary" id="totalScoreDisplay">🏆 总成绩: 0 分</div>
+    </div>
+
+    <!-- 游戏模式切换 -->
+    <div class="mode-selector">
+        <button id="modeGeography" class="mode-btn active">⛰️ 地理消消乐<br><span style="font-size:0.7rem;">山川·省市</span></button>
+        <button id="ModeScenic" class="mode-btn">🏯 盛景消消乐<br><span style="font-size:0.7rem;">景点·城市</span></button>
+    </div>
+
+    <div class="game-header">
+        <div class="level-badge" id="levelDisplay">第一关 · 名山胜水</div>
+        <div class="score-area">本关得分 <span id="currentScore">0</span> / <span id="levelMaxScore">20</span></div>
+        <div class="message-area" id="statusMsg">🌟 请先注册账号开始游戏</div>
+    </div>
+
+    <div id="gridContainer" class="grid"></div>
+
+    <div class="buttons">
+        <button id="resetBtn" class="reset-btn" disabled>🔄 重来本关</button>
+        <button id="nextBtn" class="next-btn" disabled>⏩ 下一关</button>
+        <button id="exportBtn" class="export-btn" disabled>📎 导出成绩单</button>
+    </div>
+    <div id="winMessage" class="win-marker"></div>
+    <div class="footer-copyright">
+        版权：中国地质大学（北京）物理实验教学中心 董爱国
+    </div>
+    <div id="gameMask" class="game-mask" style="display: flex;">
+        <div class="mask-content">
+            <p>🎮 华夏双绝 · 消消乐<br>请先注册账号</p>
+            <button id="maskRegisterBtn">立即注册</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================= 烟花效果 =================
+    const canvas = document.getElementById('fireworksCanvas');
+    let ctx = canvas.getContext('2d');
+    let fireworks = [];
+    
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    
+    class Firework {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.particles = [];
+            for (let i = 0; i < 80; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                this.particles.push({
+                    x: x, y: y, vx: vx, vy: vy,
+                    life: 1, color: color, size: Math.random() * 3 + 2
+                });
+            }
+        }
+        update() {
+            let allDead = true;
+            for (let p of this.particles) {
+                if (p.life > 0) {
+                    allDead = false;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.15;
+                    p.life -= 0.02;
+                }
+            }
+            return allDead;
+        }
+        draw() {
+            for (let p of this.particles) {
+                if (p.life > 0) {
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    }
+    
+    function startCelebration() {
+        resizeCanvas();
+        canvas.style.display = 'block';
+        for (let i = 0; i < 12; i++) {
+            setTimeout(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.6 + 100;
+                fireworks.push(new Firework(x, y));
+            }, i * 150);
+        }
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            for (let i = 0; i < 5; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 400 + i * 100;
+                gain.gain.value = 0.3;
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5 + i * 0.1);
+                osc.start(now + i * 0.15);
+                osc.stop(now + 0.6 + i * 0.1);
+            }
+        } catch(e) { }
+    }
+    
+    function animateFireworks() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let anyAlive = false;
+        for (let i = fireworks.length-1; i >= 0; i--) {
+            const dead = fireworks[i].update();
+            fireworks[i].draw();
+            if (dead) fireworks.splice(i,1);
+            else anyAlive = true;
+        }
+        if (anyAlive || fireworks.length > 0) requestAnimationFrame(animateFireworks);
+        else canvas.style.display = 'none';
+    }
+    
+    // ================= 两个游戏的数据 =================
+    // 游戏1: 地理消消乐 (山川+省市，城市不重复)
+    const GEO_PAIRS = [
+        { left: "泰山", right: "山东省·泰安市" }, { left: "华山", right: "陕西省·渭南市" }, { left: "嵩山", right: "河南省·登封市" }, 
+        { left: "衡山", right: "湖南省·衡阳市" }, { left: "恒山", right: "山西省·大同市" }, { left: "黄山", right: "安徽省·黄山市" }, 
+        { left: "庐山", right: "江西省·九江市" }, { left: "雁荡山", right: "浙江省·温州市" }, { left: "峨眉山", right: "四川省·乐山市" }, 
+        { left: "青城山", right: "四川省·都江堰市" }, { left: "武当山", right: "湖北省·十堰市" }, { left: "龙虎山", right: "江西省·鹰潭市" },
+        { left: "五台山", right: "山西省·忻州市" }, { left: "普陀山", right: "浙江省·舟山市" }, { left: "九华山", right: "安徽省·池州市" }, 
+        { left: "武夷山", right: "福建省·南平市" }, { left: "玉龙雪山", right: "云南省·丽江市" }, { left: "长白山", right: "吉林省·白山市" }, 
+        { left: "千山", right: "辽宁省·鞍山市" }, { left: "井冈山", right: "江西省·吉安市" }, { left: "崂山", right: "山东省·青岛市" }, 
+        { left: "贺兰山", right: "宁夏回族自治区·银川市" }, { left: "祁连山", right: "甘肃省·张掖市" }, { left: "天山", right: "新疆维吾尔自治区·昌吉州" },
+        { left: "昆仑山", right: "新疆维吾尔自治区·和田地区" }, { left: "巫山", right: "重庆市·巫山县" }, { left: "麦积山", right: "甘肃省·天水市" }, 
+        { left: "香山", right: "北京市·海淀区" }, { left: "八达岭", right: "北京市·延庆区" }, { left: "盘山", right: "天津市·蓟州区" }, 
+        { left: "狼牙山", right: "河北省·保定市" }, { left: "鸡公山", right: "河南省·信阳市" }, { left: "老君山", right: "河南省·洛阳市" },
+        { left: "神农架", right: "湖北省·神农架林区" }, { left: "岳麓山", right: "湖南省·长沙市" }, { left: "丹霞山", right: "广东省·韶关市" },
+        { left: "罗浮山", right: "广东省·惠州市" }, { left: "鼎湖山", right: "广东省·肇庆市" }, { left: "桂林山水", right: "广西壮族自治区·桂林市" },
+        { left: "五指山", right: "海南省·五指山市" }, { left: "四姑娘山", right: "四川省·阿坝州" }, { left: "贡嘎山", right: "四川省·甘孜州" },
+        { left: "太白山", right: "陕西省·宝鸡市" }, { left: "紫金山", right: "江苏省·南京市" }, { left: "云台山", right: "江苏省·连云港市" }
+    ];
+    
+    // 游戏2: 盛景消消乐 (景点+城市，城市不重复)
+    const SCENIC_PAIRS = [
+        { left: "故宫博物院", right: "北京市" }, { left: "八达岭长城", right: "北京市" }, { left: "颐和园", right: "北京市" }, { left: "天坛", right: "北京市" },
+        { left: "外滩", right: "上海市" }, { left: "东方明珠", right: "上海市" }, { left: "迪士尼乐园", right: "上海市" }, { left: "豫园", right: "上海市" },
+        { left: "西湖", right: "杭州市" }, { left: "千岛湖", right: "杭州市" }, { left: "灵隐寺", right: "杭州市" }, { left: "宋城", right: "杭州市" },
+        { left: "夫子庙", right: "南京市" }, { left: "中山陵", right: "南京市" }, { left: "玄武湖", right: "南京市" }, { left: "总统府", right: "南京市" },
+        { left: "拙政园", right: "苏州市" }, { left: "虎丘", right: "苏州市" }, { left: "周庄古镇", right: "苏州市" }, { left: "寒山寺", right: "苏州市" },
+        { left: "鼓浪屿", right: "厦门市" }, { left: "南普陀寺", right: "厦门市" }, { left: "丽江古城", right: "丽江市" }, { left: "玉龙雪山", right: "丽江市" },
+        { left: "大理古城", right: "大理市" }, { left: "洱海", right: "大理市" }, { left: "张家界国家森林公园", right: "张家界市" }, { left: "天门山", right: "张家界市" },
+        { left: "九寨沟", right: "九寨沟县" }, { left: "都江堰", right: "都江堰市" }, { left: "兵马俑", right: "西安市" }, { left: "大雁塔", right: "西安市" },
+        { left: "黄山", right: "黄山市" }, { left: "宏村", right: "黄山市" }, { left: "泰山", right: "泰安市" }, { left: "趵突泉", right: "济南市" },
+        { left: "崂山", right: "青岛市" }, { left: "黄鹤楼", right: "武汉市" }, { left: "东湖", right: "武汉市" }, { left: "岳麓山", right: "长沙市" },
+        { left: "橘子洲头", right: "长沙市" }, { left: "漓江", right: "桂林市" }, { left: "阳朔西街", right: "阳朔县" }, { left: "天涯海角", right: "三亚市" },
+        { left: "布达拉宫", right: "拉萨市" }, { left: "莫高窟", right: "敦煌市" }, { left: "喀纳斯湖", right: "布尔津县" }, { left: "青海湖", right: "青海省" }
+    ];
+    
+    const LEVELS = [
+        { rows: 4, cols: 4, totalCards: 16, pairsNeeded: 8 },
+        { rows: 4, cols: 6, totalCards: 24, pairsNeeded: 12 },
+        { rows: 4, cols: 8, totalCards: 32, pairsNeeded: 16 },
+        { rows: 6, cols: 8, totalCards: 48, pairsNeeded: 24 },
+        { rows: 8, cols: 8, totalCards: 64, pairsNeeded: 32 }
+    ];
+    const LEVEL_MAX_SCORE = 20;
+    
+    // 游戏模式
+    let currentGameMode = "geography"; // "geography" 或 "scenic"
+    
+    // 用户数据结构: 每个用户有 geography 和 scenic 两套成绩
+    let usersDB = {};
+    let currentUser = null;
+    
+    // 当前游戏状态
+    let currentLevel = 0;
+    let currentPairs = [];
+    let cardsData = [];
+    let selectedCardIndex = null;
+    let matchCount = 0;
+    let currentLevelScore = 0;
+    let gameCompleted = false;
+    
+    // DOM 元素
+    const gridElement = document.getElementById("gridContainer");
+    const levelDisplaySpan = document.getElementById("levelDisplay");
+    const currentScoreSpan = document.getElementById("currentScore");
+    const levelMaxScoreSpan = document.getElementById("levelMaxScore");
+    const statusMsgDiv = document.getElementById("statusMsg");
+    const winMessageDiv = document.getElementById("winMessage");
+    const totalScoreDisplaySpan = document.getElementById("totalScoreDisplay");
+    const usernameDisplaySpan = document.getElementById("usernameDisplay");
+    const gameMask = document.getElementById("gameMask");
+    const resetBtn = document.getElementById("resetBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const userSelect = document.getElementById("userSelect");
+    const userSelectorDiv = document.getElementById("userSelector");
+    const modeGeographyBtn = document.getElementById("modeGeography");
+    const modeScenicBtn = document.getElementById("ModeScenic");
+    
+    // 获取当前游戏的数据源
+    function getCurrentGamePairs() {
+        return currentGameMode === "geography" ? GEO_PAIRS : SCENIC_PAIRS;
+    }
+    
+    function getGameName() {
+        return currentGameMode === "geography" ? "地理消消乐" : "盛景消消乐";
+    }
+    
+    // 获取用户在当前游戏的成绩
+    function getUserGameScores() {
+        if (!currentUser || !usersDB[currentUser]) return null;
+        const user = usersDB[currentUser];
+        if (!user.gameScores) {
+            user.gameScores = { geography: [0,0,0,0,0], scenic: [0,0,0,0,0], total: 0 };
+        }
+        return user.gameScores[currentGameMode];
+    }
+    
+    function updateUserTotalScore() {
+        if (!currentUser || !usersDB[currentUser]) return;
+        const user = usersDB[currentUser];
+        if (!user.gameScores) return;
+        const geoTotal = user.gameScores.geography.reduce((a,b) => a + b, 0);
+        const scenicTotal = user.gameScores.scenic.reduce((a,b) => a + b, 0);
+        user.gameScores.total = geoTotal + scenicTotal;
+        totalScoreDisplaySpan.innerText = `🏆 总成绩: ${Math.floor(user.gameScores.total)} 分`;
+    }
+    
+    function saveCurrentLevelScore() {
+        if (!currentUser || !usersDB[currentUser]) return;
+        const scores = getUserGameScores();
+        if (!scores) return;
+        const oldScore = scores[currentLevel] || 0;
+        if (currentLevelScore > oldScore + 0.01) {
+            scores[currentLevel] = currentLevelScore;
+            updateUserTotalScore();
+            updateUserSelector();
+        }
+    }
+    
+    // 抽取不重复配对的函数（确保右侧城市不重复）
+    function getRandomPairs(count, sourcePairs) {
+        if (count > sourcePairs.length) count = sourcePairs.length;
+        
+        // 按右侧城市分组
+        const cityGroups = new Map();
+        for (let i = 0; i < sourcePairs.length; i++) {
+            const pair = sourcePairs[i];
+            if (!cityGroups.has(pair.right)) {
+                cityGroups.set(pair.right, []);
+            }
+            cityGroups.get(pair.right).push({ ...pair, originalIndex: i });
+        }
+        
+        const uniqueCities = Array.from(cityGroups.keys());
+        for (let i = uniqueCities.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [uniqueCities[i], uniqueCities[j]] = [uniqueCities[j], uniqueCities[i]];
+        }
+        
+        const selected = [];
+        for (let i = 0; i < uniqueCities.length && selected.length < count; i++) {
+            const city = uniqueCities[i];
+            const cityPairs = cityGroups.get(city);
+            if (cityPairs.length > 0) {
+                const randomIndex = Math.floor(Math.random() * cityPairs.length);
+                selected.push(cityPairs[randomIndex]);
+            }
+        }
+        
+        return selected.slice(0, count);
+    }
+    
+    function initLevel(levelIdx) {
+        const level = LEVELS[levelIdx];
+        const neededPairs = level.pairsNeeded;
+        const sourcePairs = getCurrentGamePairs();
+        currentPairs = getRandomPairs(neededPairs, sourcePairs);
+        
+        let rawCards = [];
+        for (let i = 0; i < currentPairs.length; i++) {
+            const pair = currentPairs[i];
+            rawCards.push({ id: Math.random(), pairId: i, type: "left", name: pair.left, eliminated: false });
+            rawCards.push({ id: Math.random(), pairId: i, type: "right", name: pair.right, eliminated: false });
+        }
+        for (let i = rawCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [rawCards[i], rawCards[j]] = [rawCards[j], rawCards[i]];
+        }
+        cardsData = rawCards;
+        selectedCardIndex = null;
+        matchCount = 0;
+        currentLevelScore = 0;
+        gameCompleted = false;
+        winMessageDiv.innerHTML = "";
+        levelMaxScoreSpan.innerText = LEVEL_MAX_SCORE;
+        currentScoreSpan.innerText = "0";
+        updateUIStats();
+        renderGrid();
+        updateMessage(`📖 ${level.rows}✕${level.cols} ${getGameName()}，每对${(LEVEL_MAX_SCORE/neededPairs).toFixed(1)}分`, "#5f7e42");
+    }
+    
+    function updateUIStats() {
+        const gameTitle = currentGameMode === "geography" ? "名山·省市" : "胜景·名城";
+        levelDisplaySpan.innerText = `第${currentLevel+1}关 · ${gameTitle}`;
+        currentScoreSpan.innerText = Math.floor(currentLevelScore);
+    }
+    
+    function updateMessage(msg, color = "#2b5e3b") {
+        statusMsgDiv.innerHTML = msg;
+        statusMsgDiv.style.color = color;
+        setTimeout(() => {
+            if (statusMsgDiv.innerHTML === msg) statusMsgDiv.style.color = "#2b5e3b";
+        }, 1700);
+    }
+    
+    function addMatchScore() {
+        const level = LEVELS[currentLevel];
+        const perPairValue = LEVEL_MAX_SCORE / level.pairsNeeded;
+        let newScore = currentLevelScore + perPairValue;
+        if (newScore > LEVEL_MAX_SCORE + 0.01) newScore = LEVEL_MAX_SCORE;
+        currentLevelScore = parseFloat(newScore.toFixed(1));
+        currentScoreSpan.innerText = Math.floor(currentLevelScore);
+    }
+    
+    function checkLevelComplete() {
+        const totalPairs = LEVELS[currentLevel].pairsNeeded;
+        if (matchCount === totalPairs && !gameCompleted) {
+            gameCompleted = true;
+            if (currentLevelScore < LEVEL_MAX_SCORE - 0.01) currentLevelScore = LEVEL_MAX_SCORE;
+            currentScoreSpan.innerText = LEVEL_MAX_SCORE;
+            if (currentUser && usersDB[currentUser]) {
+                saveCurrentLevelScore();
+            }
+            winMessageDiv.innerHTML = "🎉 通关成功！点击「下一关」继续挑战 🎉";
+            updateMessage(`✨ 完美通关！获得${LEVEL_MAX_SCORE}分 ✨`, "#c96f2a");
+            
+            if (currentLevel === LEVELS.length - 1) {
+                winMessageDiv.innerHTML = `🏆 恭喜你完成${getGameName()}全部五关！🏆`;
+                updateMessage("🏅 大师！烟花庆祝！ 🏅", "#b4532a");
+                startCelebration();
+                animateFireworks();
+            }
+            renderGrid();
+        }
+    }
+    
+    function handleCardClick(clickedIdx) {
+        if (gameCompleted) { updateMessage("本关已完成，点击下一关继续", "#c9782e"); return; }
+        const card = cardsData[clickedIdx];
+        if (card.eliminated) return;
+        if (selectedCardIndex === null) {
+            selectedCardIndex = clickedIdx;
+            renderGrid();
+            return;
+        }
+        if (selectedCardIndex === clickedIdx) {
+            selectedCardIndex = null;
+            renderGrid();
+            return;
+        }
+        const firstCard = cardsData[selectedCardIndex];
+        const secondCard = card;
+        const isMatch = (firstCard.pairId === secondCard.pairId && firstCard.type !== secondCard.type);
+        if (isMatch) {
+            firstCard.eliminated = true;
+            secondCard.eliminated = true;
+            matchCount++;
+            addMatchScore();
+            selectedCardIndex = null;
+            renderGrid();
+            updateMessage(`✅ 配对成功！ ${firstCard.name} ↔ ${secondCard.name} +${(LEVEL_MAX_SCORE/LEVELS[currentLevel].pairsNeeded).toFixed(1)}分`, "#418a3a");
+            checkLevelComplete();
+            if (gameCompleted && currentUser) saveCurrentLevelScore();
+        } else {
+            updateMessage(`❌ 配对失败: “${firstCard.name}” 和 “${secondCard.name}” 不匹配`, "#c45c2c");
+            selectedCardIndex = null;
+            renderGrid();
+        }
+    }
+    
+    function renderGrid() {
+        const level = LEVELS[currentLevel];
+        const cols = level.cols;
+        gridElement.style.display = "grid";
+        gridElement.style.gridTemplateColumns = `repeat(${cols}, minmax(58px, 70px))`;
+        gridElement.innerHTML = "";
+        for (let i = 0; i < cardsData.length; i++) {
+            const card = cardsData[i];
+            const cardDiv = document.createElement("div");
+            cardDiv.className = "card";
+            if (!card.eliminated) {
+                cardDiv.classList.add(card.type === "left" ? "left-card" : "right-card");
+            }
+            if (card.eliminated) {
+                cardDiv.classList.add("eliminated");
+                const hiddenSpan = document.createElement("span");
+                hiddenSpan.style.display = "none";
+                cardDiv.appendChild(hiddenSpan);
+            } else {
+                const textSpan = document.createElement("span");
+                textSpan.innerText = card.name;
+                cardDiv.appendChild(textSpan);
+            }
+            if (selectedCardIndex === i && !card.eliminated) cardDiv.classList.add("selected");
+            cardDiv.addEventListener("click", ((idx) => () => handleCardClick(idx))(i));
+            gridElement.appendChild(cardDiv);
+        }
+    }
+    
+    function resetCurrentLevel() {
+        if (!currentUser) return;
+        initLevel(currentLevel);
+        selectedCardIndex = null;
+        gameCompleted = false;
+        winMessageDiv.innerHTML = "";
+    }
+    
+    function nextLevel() {
+        if (!currentUser) return;
+        if (currentLevel + 1 < LEVELS.length) {
+            if (matchCount !== LEVELS[currentLevel].pairsNeeded && !gameCompleted) {
+                updateMessage("⚠️ 请先完成当前关卡所有配对再进入下一关！", "#bc5a2c");
+                return;
+            }
+            currentLevel++;
+            initLevel(currentLevel);
+        } else {
+            if (currentLevel === LEVELS.length - 1 && matchCount === LEVELS[currentLevel].pairsNeeded) {
+                updateMessage("🎊 全五关已通关！重置或切换游戏继续挑战", "#e88b3a");
+            }
+        }
+    }
+    
+    function switchGameMode(mode) {
+        if (!currentUser) return;
+        currentGameMode = mode;
+        currentLevel = 0;
+        if (mode === "geography") {
+            modeGeographyBtn.classList.add("active");
+            modeScenicBtn.classList.remove("active");
+        } else {
+            modeScenicBtn.classList.add("active");
+            modeGeographyBtn.classList.remove("active");
+        }
+        initLevel(0);
+        updateUserTotalScore();
+        updateMessage(`切换到${getGameName()}，从第一关开始`, "#418a3a");
+    }
+    
+    function exportScores() {
+        if (!currentUser || !usersDB[currentUser]) { alert("请先注册"); return; }
+        const user = usersDB[currentUser];
+        const geoScore = user.gameScores?.geography?.reduce((a,b)=>a+b,0) || 0;
+        const scenicScore = user.gameScores?.scenic?.reduce((a,b)=>a+b,0) || 0;
+        let content = `===== 华夏双绝·消消乐 成绩单 =====\n学员：${currentUser}\n总成绩：${Math.floor(user.gameScores?.total || 0)} 分\n--------------------------------\n`;
+        content += `【地理消消乐】总分：${Math.floor(geoScore)}/100\n`;
+        for (let i = 0; i < LEVELS.length; i++) {
+            let score = user.gameScores?.geography?.[i] || 0;
+            let status = (score >= 19.9) ? "★ 通关" : (score > 0 ? "进行中" : "未挑战");
+            content += `  第${i+1}关 (${LEVELS[i].rows}×${LEVELS[i].cols}) : ${Math.floor(score)}分  ${status}\n`;
+        }
+        content += `--------------------------------\n【盛景消消乐】总分：${Math.floor(scenicScore)}/100\n`;
+        for (let i = 0; i < LEVELS.length; i++) {
+            let score = user.gameScores?.scenic?.[i] || 0;
+            let status = (score >= 19.9) ? "★ 通关" : (score > 0 ? "进行中" : "未挑战");
+            content += `  第${i+1}关 (${LEVELS[i].rows}×${LEVELS[i].cols}) : ${Math.floor(score)}分  ${status}\n`;
+        }
+        content += `--------------------------------\n版权：中国地质大学（北京）物理实验教学中心 董爱国\n导出时间：${new Date().toLocaleString()}\n`;
+        const blob = new Blob([content], {type: "text/plain;charset=utf-8"});
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `DualMatch_${currentUser}_成绩单.txt`;
+        link.click();
+        URL.revokeObjectURL(url);
+        updateMessage("成绩单已导出", "#4f7a3b");
+    }
+    
+    function updateUserSelector() {
+        const users = Object.keys(usersDB);
+        userSelect.innerHTML = '<option value="">-- 切换用户 --</option>';
+        users.forEach(u => {
+            const total = usersDB[u].gameScores?.total || 0;
+            userSelect.innerHTML += `<option value="${u}">${u} (${Math.floor(total)}分)</option>`;
+        });
+        userSelectorDiv.style.display = users.length > 0 ? 'flex' : 'none';
+    }
+    
+    function registerUser(name) {
+        if (!name || name.trim() === "") return false;
+        name = name.trim();
+        if (!usersDB[name]) {
+            usersDB[name] = { 
+                username: name, 
+                gameScores: { 
+                    geography: [0, 0, 0, 0, 0], 
+                    scenic: [0, 0, 0, 0, 0], 
+                    total: 0 
+                } 
+            };
+        }
+        currentUser = name;
+        currentLevel = 0;
+        updateUserTotalScore();
+        updateUserSelector();
+        initLevel(0);
+        gameMask.style.display = "none";
+        resetBtn.disabled = false;
+        nextBtn.disabled = false;
+        exportBtn.disabled = false;
+        updateMessage(`欢迎 ${currentUser}！可选择地理或盛景消消乐`, "#418a3a");
+        return true;
+    }
+    
+    function switchUser(userName) {
+        if (!userName || !usersDB[userName]) return;
+        currentUser = userName;
+        currentLevel = 0;
+        updateUserTotalScore();
+        initLevel(0);
+        gameMask.style.display = "none";
+        resetBtn.disabled = false;
+        nextBtn.disabled = false;
+        exportBtn.disabled = false;
+        updateMessage(`切换到 ${currentUser}，当前游戏：${getGameName()}`, "#418a3a");
+    }
+    
+    document.getElementById("registerBtn").addEventListener("click", () => {
+        const name = document.getElementById("regName").value;
+        if (registerUser(name)) document.getElementById("regName").value = "";
+    });
+    document.getElementById("maskRegisterBtn").addEventListener("click", () => {
+        const name = prompt("请输入您的昵称开始游戏：");
+        if (name && registerUser(name)) document.getElementById("regName").value = "";
+    });
+    userSelect.addEventListener("change", (e) => {
+        if (e.target.value) switchUser(e.target.value);
+    });
+    resetBtn.addEventListener("click", () => resetCurrentLevel());
+    nextBtn.addEventListener("click", () => nextLevel());
+    exportBtn.addEventListener("click", () => exportScores());
+    modeGeographyBtn.addEventListener("click", () => switchGameMode("geography"));
+    modeScenicBtn.addEventListener("click", () => switchGameMode("scenic"));
+    
+    resizeCanvas();
+    canvas.style.display = 'none';
+</script>
+</body>
+</html>
